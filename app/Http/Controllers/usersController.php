@@ -411,7 +411,9 @@ class usersController extends Controller
             if ($request->has('email')) {
                 $user->email = $validatedData['email'];
             }
-            if ($request->has('type')) {
+            // Le statut (permanent / non permanent) détermine l'accès aux documents :
+            // seul un administrateur peut le modifier, y compris sur son propre compte.
+            if ($request->has('type') && $user->isAdmin()) {
                 $user->type = $validatedData['type'];
             }
             $user->image = $validatedData['image'];
@@ -562,7 +564,9 @@ class usersController extends Controller
             if ($request->has('email')) {
                 $user->email = $validatedData['email'];
             }
-            if ($request->has('type')) {
+            // Le statut (permanent / non permanent) détermine l'accès aux documents :
+            // seul un administrateur peut le modifier, y compris sur son propre compte.
+            if ($request->has('type') && $user->isAdmin()) {
                 $user->type = $validatedData['type'];
             }
             $user->image = $validatedData['image'];

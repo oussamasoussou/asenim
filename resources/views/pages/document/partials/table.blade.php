@@ -7,7 +7,7 @@
         <thead>
             <tr>
                 <th scope="col"><x-sort-link column="file_name" label="Document" default="file_name" /></th>
-                <th scope="col"><x-sort-link column="member_type" label="Visibilité" /></th>
+                <th scope="col">Destinataires</th>
                 <th scope="col">Ajouté par</th>
                 <th scope="col">
                     @if ($archived)
@@ -39,7 +39,7 @@
                             </div>
                         </div>
                     </td>
-                    <td data-label="Visibilité"><x-audience-badge :type="$document->member_type" /></td>
+                    <td data-label="Destinataires"><x-recipients-badges :document="$document" /></td>
                     <td data-label="Ajouté par">
                         @if ($document->user)
                             <div class="user-cell">

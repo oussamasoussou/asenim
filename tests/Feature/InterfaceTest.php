@@ -67,7 +67,7 @@ class InterfaceTest extends TestCase
             ->assertSee('Séminaire')->assertSee('Ancien événement')->assertSee('Passé');
 
         $this->actingAs($admin)->get('/documents/non-archived')->assertOk()
-            ->assertSee('Rapport annuel')->assertSee('Permanents (GDI)')->assertSee('is-pdf', false)->assertSee('is-image', false);
+            ->assertSee('Rapport annuel')->assertSee('Destinataires')->assertSee('Privé')->assertSee('is-pdf', false)->assertSee('is-image', false);
 
         $this->actingAs($admin)->get('/list-users')->assertOk()->assertSee('Bob')->assertSee('BM'); // initiales en l'absence de photo
     }

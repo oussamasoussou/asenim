@@ -24,7 +24,7 @@ class AuthController extends Controller
         $stats = [
             'users' => $userConnected->isAdmin() ? User::count() : null,
             'online' => User::where('user_connected', true)->count(),
-            'documents' => Documents::count(),
+            'documents' => Documents::visibleTo($userConnected)->count(),
             'news' => News::where('events_news', 'news')->count(),
             'events' => News::where('events_news', 'event')->where('date', '>=', now())->count(),
         ];
@@ -33,7 +33,7 @@ class AuthController extends Controller
         $events = News::with('user')->where('events_news', 'event')
             ->where('date', '>=', now()->startOfDay())
             ->orderBy('date')->take(5)->get();
-        $documents = Documents::with('user')->latest()->take(6)->get();
+        $documents = Documents::with('user')->visibleTo($userConnected)->latest()->take(6)->get();
 
         return view('index', compact('stats', 'news', 'events', 'userConnected', 'documents'));
     }

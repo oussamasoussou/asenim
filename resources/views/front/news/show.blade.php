@@ -30,7 +30,7 @@
         </nav>
 
         <div class="news-detail-kicker">
-          <span class="news-detail-badge">{{ $isEvent ? 'ÉVÉNEMENT' : 'ACTUALITÉ' }}</span>
+          <span class="news-detail-badge {{ $isEvent ? 'is-event' : 'is-news' }}">{{ $isEvent ? 'ÉVÉNEMENT' : 'ACTUALITÉ' }}</span>
           <span class="news-detail-kicker__separator" aria-hidden="true"></span>
           <span class="news-detail-date">
             <i class="bi bi-calendar3" aria-hidden="true"></i>
@@ -102,7 +102,7 @@
                   <a href="{{ route('front.news.show', $item) }}" class="news-detail-related__item">
                     <img src="{{ $item->image ? asset('storage/' . $item->image) : asset('front/assets/img/about.jpg') }}" alt="" loading="lazy">
                     <div class="news-detail-related__content">
-                      <span class="news-detail-related__badge">{{ $item->events_news === 'event' ? 'ÉVÉNEMENT' : 'ACTUALITÉ' }}</span>
+                      <span class="news-detail-related__badge {{ $item->events_news === 'event' ? 'is-event' : 'is-news' }}">{{ $item->events_news === 'event' ? 'ÉVÉNEMENT' : 'ACTUALITÉ' }}</span>
                       <h3>{{ $item->title }}</h3>
                       <time datetime="{{ $d->toDateString() }}"><i class="bi bi-calendar3"></i> {{ $d->translatedFormat('j F Y') }}</time>
                     </div>

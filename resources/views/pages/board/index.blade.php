@@ -30,7 +30,7 @@
                         <tr>
                             <th scope="col" style="width: 1%;">Ordre</th>
                             <th scope="col">Membre</th>
-                            <th scope="col">Contact</th>
+                            <th scope="col">Compte (documents)</th>
                             <th scope="col">Sur le site</th>
                             <th scope="col" class="col-actions"><span class="sr-only">Actions</span></th>
                         </tr>
@@ -63,12 +63,14 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td data-label="Contact">
+                                <td data-label="Compte">
                                     <div>
-                                        @if ($member->email)
-                                            <a href="mailto:{{ $member->email }}" class="text-body-strong">{{ $member->email }}</a>
+                                        @if ($member->user)
+                                            <span class="badge badge-success"><i class="bx bx-link"></i>{{ $member->user->first_name }} {{ $member->user->last_name }}</span>
+                                            <div class="user-cell-meta">Reçoit les documents du bureau</div>
                                         @else
-                                            <span class="text-muted">—</span>
+                                            <span class="badge badge-neutral"><i class="bx bx-unlink"></i>Non relié</span>
+                                            <div class="user-cell-meta"><a href="{{ route('board.edit', $member->id) }}">Relier un compte</a></div>
                                         @endif
                                     </div>
                                 </td>

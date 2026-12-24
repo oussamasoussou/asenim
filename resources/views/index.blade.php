@@ -48,7 +48,7 @@
         </div>
         <div class="col-6 col-xl-3">
             <a href="{{ route('news.index') }}" class="card card-link-hover stat-card text-reset">
-                <span class="stat-icon badge-info"><i class="bx bx-news"></i></span>
+                <span class="stat-icon badge-success"><i class="bx bx-news"></i></span>
                 <div>
                     <p class="stat-label">Actualités</p>
                     <p class="stat-value">{{ $stats['news'] }}</p>
@@ -57,7 +57,7 @@
         </div>
         <div class="col-6 col-xl-3">
             <a href="{{ route('news.index', ['tab' => 'events']) }}" class="card card-link-hover stat-card text-reset">
-                <span class="stat-icon badge-success"><i class="bx bx-calendar-event"></i></span>
+                <span class="stat-icon badge-primary"><i class="bx bx-calendar-event"></i></span>
                 <div>
                     <p class="stat-label">Événements à venir</p>
                     <p class="stat-value">{{ $stats['events'] }}</p>

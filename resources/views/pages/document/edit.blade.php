@@ -14,11 +14,15 @@
         <div class="form-section">
             <div>
                 <h2 class="form-section-title">Informations</h2>
-                <p class="form-section-text">Titre affiché et visibilité du document.</p>
+                <p class="form-section-text">Titre affiché et destinataires du document.</p>
             </div>
             <div>
                 <x-field name="file_name" label="Titre du document" :value="$documents->file_name" required maxlength="255" />
-                @include('pages.document.partials.audience-fields', ['current' => old('member_type', $documents->member_type)])
+                @include('pages.document.partials.audience-fields', [
+                    'current' => old('member_type', $documents->member_type),
+                    'toMembers' => (bool) old('send_to_members', $documents->send_to_members),
+                    'toBoard' => (bool) old('send_to_board', $documents->send_to_board),
+                ])
             </div>
         </div>
 

@@ -10,12 +10,20 @@ use Illuminate\Database\Eloquent\Model;
  */
 class BoardMember extends Model
 {
-    protected $fillable = ['full_name', 'role', 'organization', 'email', 'quote', 'photo', 'position', 'is_visible'];
+    protected $fillable = ['user_id', 'full_name', 'role', 'organization', 'email', 'quote', 'photo', 'position', 'is_visible'];
 
     protected $casts = [
         'is_visible' => 'boolean',
         'position' => 'integer',
     ];
+
+    /**
+     * Compte utilisateur du membre : reçoit les documents envoyés au Bureau exécutif.
+     */
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function scopeOrdered(Builder $query): Builder
     {

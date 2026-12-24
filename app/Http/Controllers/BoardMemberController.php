@@ -29,7 +29,7 @@ class BoardMemberController extends Controller
         $total = $query->count();
         $totalPages = max(1, (int) ceil($total / $perPage));
         $page = min($page, $totalPages);
-        $members = $query->ordered()->skip(($page - 1) * $perPage)->take($perPage)->get();
+        $members = $query->with('user')->ordered()->skip(($page - 1) * $perPage)->take($perPage)->get();
         // Premier / dernier membre (toutes pages) : désactive les flèches de déplacement
         $firstId = BoardMember::query()->ordered()->value('id');
         $lastId = BoardMember::query()->orderByDesc('position')->orderByDesc('id')->value('id');
@@ -41,8 +41,9 @@ class BoardMemberController extends Controller
     {
         $userConnected = Auth::user();
         $member = new BoardMember(['is_visible' => true, 'organization' => 'ENIMonastir']);
+        $accounts = $this->linkableAccounts($member);
 
-        return view('pages.board.form', compact('member', 'userConnected'));
+        return view('pages.board.form', compact('member', 'userConnected', 'accounts'));
     }
 
     public function store(Request $request)
@@ -60,14 +61,15 @@ class BoardMemberController extends Controller
     {
         $userConnected = Auth::user();
         $member = BoardMember::findOrFail($id);
+        $accounts = $this->linkableAccounts($member);
 
-        return view('pages.board.form', compact('member', 'userConnected'));
+        return view('pages.board.form', compact('member', 'userConnected', 'accounts'));
     }
 
     public function update(Request $request, int $id)
     {
         $member = BoardMember::findOrFail($id);
-        $data = $this->validated($request);
+        $data = $this->validated($request, $member->id);
 
         if ($request->hasFile('photo')) {
             $this->deletePhoto($member);
@@ -127,9 +129,10 @@ class BoardMemberController extends Controller
         return redirect()->back();
     }
 
-    private function validated(Request $request): array
+    private function validated(Request $request, ?int $ignoreId = null): array
     {
         $data = $request->validate([
+            'user_id' => ['nullable', 'integer', 'exists:users,id', \Illuminate\Validation\Rule::unique('board_members', 'user_id')->ignore($ignoreId)],
             'full_name' => ['required', 'string', 'max:120'],
             'role' => ['required', 'string', 'max:120'],
             'organization' => ['nullable', 'string', 'max:120'],
@@ -137,7 +140,10 @@ class BoardMemberController extends Controller
             'quote' => ['nullable', 'string', 'max:200'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'is_visible' => ['nullable', 'boolean'],
-        ], [], [
+        ], [
+            'user_id.unique' => 'Ce compte est déjà relié à un autre membre du bureau.',
+        ], [
+            'user_id' => 'compte utilisateur',
             'full_name' => 'nom complet',
             'role' => 'fonction',
             'organization' => 'établissement',
@@ -149,6 +155,16 @@ class BoardMemberController extends Controller
         unset($data['photo']);
 
         return $data;
+    }
+
+    /**
+     * Comptes validés pouvant être reliés (ceux déjà reliés à un autre membre sont exclus).
+     */
+    private function linkableAccounts(BoardMember $member)
+    {
+        $taken = BoardMember::whereNotNull('user_id')->where('id', '!=', $member->id ?? 0)->pluck('user_id');
+
+        return \App\Models\User::approved()->whereNotIn('id', $taken)->orderBy('first_name')->orderBy('last_name')->get(['id', 'first_name', 'last_name', 'email']);
     }
 
     private function deletePhoto(BoardMember $member): void

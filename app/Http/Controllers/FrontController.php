@@ -59,21 +59,39 @@ class FrontController extends Controller
     public function news(Request $request)
     {
         $search = trim((string) $request->query('q'));
+        $type = $request->query('type') === 'event' ? 'event' : 'news';
 
-        $news = $this->publishedNews()
+        $base = fn () => $this->publishedNews()
             ->when($search !== '', function (Builder $query) use ($search) {
                 $query->where(fn ($q) => $q->where('title', 'LIKE', "%{$search}%")->orWhere('content', 'LIKE', "%{$search}%"));
-            })
-            ->latest('date')
-            ->paginate(9)
-            ->withQueryString();
+            });
 
-        // Première page sans recherche : les 3 plus récentes « à la une »
-        $showFeatured = $news->currentPage() === 1 && $search === '';
-        $featured = $showFeatured ? $news->getCollection()->take(3) : collect();
-        $others = $showFeatured ? $news->getCollection()->slice(3) : $news->getCollection();
+        // « À la une » : les 3 publications les plus récentes en alternant actualité / événement
+        // (masqué pendant une recherche)
+        $featured = collect();
+        if ($search === '') {
+            $latestIds = fn (string $t) => $this->publishedNews()->where('events_news', $t)
+                ->orderByDesc('date')->orderByDesc('id')->limit(3)->pluck('id')->all();
+            $featuredIds = array_slice($this->alternate($latestIds('news'), $latestIds('event')), 0, 3);
+            $featured = News::with('user')->whereIn('id', $featuredIds)->get()
+                ->sortBy(fn (News $item) => array_search($item->id, $featuredIds, true))
+                ->values();
+        }
 
-        return view('front.news.index', compact('news', 'featured', 'others'));
+        // Liste filtrée par les boutons « Actualités » / « Événements » : toutes les publications du type
+        // choisi (y compris celles « à la une »), 6 par page
+        $counts = [
+            'news' => $base()->where('events_news', 'news')->count(),
+            'event' => $base()->where('events_news', 'event')->count(),
+        ];
+
+        $news = $base()->where('events_news', $type)
+            ->orderByDesc('date')->orderByDesc('id')
+            ->paginate(6)
+            ->withQueryString()
+            ->fragment('liste');
+
+        return view('front.news.index', compact('news', 'featured', 'type', 'counts'));
     }
 
     public function showNews(int $id)
@@ -82,6 +100,24 @@ class FrontController extends Controller
         $related = $this->publishedNews()->whereKeyNot($news->id)->latest('date')->take(3)->get();
 
         return view('front.news.show', compact('news', 'related'));
+    }
+
+    /**
+     * Fusionne deux listes en alternant leurs éléments : a1, b1, a2, b2… puis le reste de la plus longue.
+     */
+    private function alternate(array $first, array $second): array
+    {
+        $result = [];
+        for ($i = 0, $max = max(count($first), count($second)); $i < $max; $i++) {
+            if (isset($first[$i])) {
+                $result[] = $first[$i];
+            }
+            if (isset($second[$i])) {
+                $result[] = $second[$i];
+            }
+        }
+
+        return $result;
     }
 
     /**

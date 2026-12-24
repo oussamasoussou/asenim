@@ -82,26 +82,69 @@ class FrontTest extends TestCase
         $this->get(route('front.news.show', $archived->id))->assertNotFound();
     }
 
-    public function test_news_list_is_paginated_and_searchable(): void
+    public function test_news_page_keeps_featured_and_filters_with_two_buttons(): void
     {
         $admin = $this->admin();
-        for ($i = 1; $i <= 11; $i++) {
+        // 5 actualités (A1 la plus récente) et 4 événements (E1 le plus récent)
+        foreach ([['A1', 'news', 1], ['E1', 'event', 2], ['A2', 'news', 3], ['E2', 'event', 4], ['A3', 'news', 5],
+                  ['E3', 'event', 6], ['A4', 'news', 7], ['E4', 'event', 8], ['A5', 'news', 9]] as [$title, $type, $days]) {
+            News::create(['title' => $title, 'events_news' => $type, 'content' => 'x', 'date' => now()->subDays($days), 'user_id' => $admin->id]);
+        }
+        $titles = function (string $html, string $from = null) {
+            if ($from) $html = substr($html, strpos($html, $from));
+            preg_match_all('/<h2>([AE]\d)<\/h2>/', $html, $m);
+            return $m[1];
+        };
+
+        // À la une : 3 plus récentes en alternance (actualité, événement, actualité)
+        $html = $this->get('/actualites')->assertOk()->getContent();
+        $this->assertStringContainsString('À la une', $html);
+        $featured = array_slice($titles($html), 0, 3);
+        $this->assertSame(['A1', 'E1', 'A2'], $featured);
+
+        // Bouton « Actualités » (par défaut) : toutes les actualités, du plus récent au plus ancien
+        $this->assertSame(['A1', 'A2', 'A3', 'A4', 'A5'], $titles($html, 'id="liste"'));
+        $this->assertStringContainsString('news-type-switch__btn is-news is-active', $html);
+        $this->assertMatchesRegularExpression('/Actualités<\/span>\s*<span class="news-type-switch__count">5</', $html);
+        $this->assertMatchesRegularExpression('/Événements<\/span>\s*<span class="news-type-switch__count">4</', $html);
+
+        // Bouton « Événements » : la une reste, la liste montre tous les événements
+        $html = $this->get('/actualites?type=event')->assertOk()->getContent();
+        $this->assertSame(['A1', 'E1', 'A2'], array_slice($titles($html), 0, 3));
+        $this->assertSame(['E1', 'E2', 'E3', 'E4'], $titles($html, 'id="liste"'));
+        // Recherche repliée derrière la loupe, qui conserve le type affiché
+        $this->assertStringContainsString('id="news-search-input"', $html);
+        $this->assertStringContainsString('class="news-search-wrap " data-search-wrap', $html); // fermée par défaut
+        $this->assertStringContainsString('data-search-toggle', $html);
+        $this->assertStringContainsString('class="news-search-wrap is-open"', $this->get('/actualites?q=E')->getContent()); // ouverte si recherche active
+        $this->assertStringContainsString('<input type="hidden" name="type" value="event">', $html);
+        $this->assertStringContainsString('news-type-switch__btn is-event is-active', $html);
+    }
+
+    public function test_news_list_pagination_search_and_empty_states(): void
+    {
+        $admin = $this->admin();
+        for ($i = 1; $i <= 14; $i++) {
             News::create(['title' => "Actu numéro $i", 'events_news' => 'news', 'content' => 'contenu', 'date' => now()->subDays($i), 'user_id' => $admin->id]);
         }
 
-        $page1 = $this->get('/actualites')->assertOk()->getContent();
-        $this->assertSame(9, substr_count($page1, 'class="actualite-card"'));
-        $this->assertStringContainsString('À la une', $page1);
-        $this->assertStringContainsString('page=2', $page1);
+        // 14 actualités : 3 à la une + liste complète paginée 6 par page → 6, 6, 2
+        $page1 = $this->get('/actualites')->getContent();
+        $this->assertSame(3 + 6, substr_count($page1, 'class="actualite-card"'));
+        $this->assertStringContainsString('page=3', $page1);
+        $this->assertStringContainsString('#liste', $page1);
+        $this->assertSame(3 + 6, substr_count($this->get('/actualites?page=2')->getContent(), 'class="actualite-card"'));
+        $this->assertSame(3 + 2, substr_count($this->get('/actualites?page=3')->getContent(), 'class="actualite-card"'));
 
-        $page2 = $this->get('/actualites?page=2')->getContent();
-        $this->assertSame(2, substr_count($page2, 'class="actualite-card"'));
+        // Aucun événement
+        $this->get('/actualites?type=event')->assertSee('Aucun événement pour le moment');
 
-        $this->get('/actualites?q=numéro+7')->assertSee('1 résultat')->assertSee('Actu numéro 7')->assertDontSee('Actu numéro 8');
-        $this->get('/actualites?q=introuvable')->assertSee('Aucune actualité trouvée');
+        // Recherche : pas de « à la une », résultats filtrés par type
+        $this->get('/actualites?q=numéro+7')->assertSee('1 résultat')->assertSee('Actu numéro 7')
+            ->assertDontSee('Actu numéro 8')->assertDontSee('À la une');
+        $this->get('/actualites?q=numéro+7&type=event')->assertSee('Aucun événement trouvé');
+        $this->get('/actualites?q=introuvable')->assertSee('0 résultat')->assertSee('Aucune actualité trouvée');
     }
-
-    // ------------------------------------------------------------ Contact
 
     public function test_contact_form_stores_message_for_admins(): void
     {
@@ -245,4 +288,24 @@ class FrontTest extends TestCase
         $this->assertSame('<p>Ingénieur <a>piège</a></p>', $member->biography);
         $this->assertSame('<ol><li>Recherche</li></ol>', $member->activities);
     }
+
+    public function test_news_and_event_badges_have_distinct_colors(): void
+    {
+        $admin = $this->admin();
+        $news = News::create(['title' => 'Une actualité', 'events_news' => 'news', 'content' => 'x', 'date' => now(), 'user_id' => $admin->id]);
+        $event = News::create(['title' => 'Un événement', 'events_news' => 'event', 'content' => 'x', 'date' => now()->subDay(), 'user_id' => $admin->id]);
+
+        // Site public : Actualité = vert (is-news), Événement = bleu (is-event)
+        $this->get('/actualites')
+            ->assertSee('class="actualite-category is-news">ACTUALITÉ', false)
+            ->assertSee('class="actualite-category is-event">ÉVÉNEMENT', false);
+        $this->get(route('front.news.show', $event->id))
+            ->assertSee('class="news-detail-badge is-event"', false)
+            ->assertSee('class="news-detail-related__badge is-news"', false);
+
+        // Administration : même code couleur dans la fenêtre de lecture
+        $this->actingAs($admin)->get('/news')->assertSee('badge badge-success badge-dot">Actualité', false);
+        $this->actingAs($admin)->get('/news?tab=events')->assertSee('badge badge-primary badge-dot">Événement', false);
+    }
+
 }

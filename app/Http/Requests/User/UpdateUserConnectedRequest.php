@@ -33,7 +33,7 @@ class UpdateUserConnectedRequest extends FormRequest
             'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'role' => 'sometimes|string|max:255',
             'email' => 'sometimes|string|email|max:255',
-            'type' => 'sometimes|string',
+            'type' => 'sometimes|in:permanent,non_permanent',
         ];
     }
 

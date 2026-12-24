@@ -64,3 +64,111 @@
 /* Bureau exécutif : e-mail cliquable sur les cartes */
 .team-card .member-info .email a { color: inherit; text-decoration: none; overflow-wrap: anywhere; }
 .team-card .member-info .email a:hover { text-decoration: underline; }
+
+/* Type de publication : Actualité = vert, Événement = bleu (cartes, article, « autres actualités ») */
+#Act .actualite-category.is-news,
+.news-detail-badge.is-news,
+.news-detail-related__badge.is-news { background: #2b8a4a; color: #fff; }
+#Act .actualite-category.is-event,
+.news-detail-badge.is-event,
+.news-detail-related__badge.is-event { background: #0c4f9e; color: #fff; }
+
+/* /actualites : boutons « Actualités » (vert) / « Événements » (bleu) au-dessus de la liste */
+#Act .news-type-switch { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 26px; }
+#Act .news-type-switch__btn {
+  --tone: #2b8a4a; --tone-soft: #eaf5ee;
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 11px 20px; border-radius: 999px;
+  border: 2px solid var(--tone); background: #fff; color: var(--tone);
+  font-weight: 800; font-size: 14px; letter-spacing: .3px; text-transform: uppercase; text-decoration: none;
+  transition: background-color .2s ease, color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+#Act .news-type-switch__btn.is-event { --tone: #0c4f9e; --tone-soft: #e8f0fa; }
+#Act .news-type-switch__btn:hover { background: var(--tone-soft); transform: translateY(-1px); }
+#Act .news-type-switch__btn:focus-visible { outline: 3px solid var(--tone); outline-offset: 3px; }
+#Act .news-type-switch__btn.is-active { background: var(--tone); color: #fff; box-shadow: 0 8px 18px -8px var(--tone); }
+#Act .news-type-switch__btn i { font-size: 17px; }
+#Act .news-type-switch__count {
+  min-width: 24px; padding: 1px 8px; border-radius: 999px; text-align: center;
+  background: var(--tone-soft); color: var(--tone); font-size: 12px; letter-spacing: 0;
+}
+#Act .news-type-switch__btn.is-active .news-type-switch__count { background: rgba(255, 255, 255, .22); color: #fff; }
+#Act #liste { scroll-margin-top: 110px; }
+@media (max-width: 575.98px) {
+  /* Les deux boutons côte à côte sur mobile */
+  #Act .news-type-switch { flex-wrap: nowrap; gap: 8px; }
+  #Act .news-type-switch__btn { flex: 1 1 0; min-width: 0; justify-content: center; gap: 6px; padding: 9px 8px; font-size: 12px; letter-spacing: 0; }
+  #Act .news-type-switch__btn i { display: none; }
+}
+
+/* /actualites : barre d'outils (boutons de type + recherche) */
+#Act .news-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 20px; margin: 0 0 26px; }
+#Act .news-toolbar .news-type-switch { margin: 0; }
+#Act .news-search {
+  position: relative; display: flex; align-items: center; flex: 1 1 320px; max-width: 460px;
+  background: #fff; border: 1.5px solid #d7e2ee; border-radius: 999px; padding: 4px 4px 4px 42px;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+#Act .news-search:focus-within { border-color: #0c4f9e; box-shadow: 0 0 0 4px rgba(12, 79, 158, .12); }
+#Act .news-search > i { position: absolute; left: 16px; color: #7b8ba0; font-size: 16px; pointer-events: none; }
+#Act .news-search input {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+  font-size: 14px; color: #1c2b43; padding: 8px 6px;
+}
+#Act .news-search input::placeholder { color: #93a1b3; }
+#Act .news-search input::-webkit-search-cancel-button { display: none; }
+#Act .news-search__clear { color: #7b8ba0; padding: 6px 10px; text-decoration: none; }
+#Act .news-search__clear:hover { color: #a3261d; }
+#Act .news-search button {
+  border: 0; border-radius: 999px; padding: 9px 18px;
+  background: #0c4f9e; color: #fff; font-weight: 700; font-size: 13px; letter-spacing: .3px;
+  transition: background-color .2s ease;
+}
+#Act .news-search button:hover { background: #093d7a; }
+@media (max-width: 767.98px) {
+  #Act .news-toolbar { flex-direction: column; align-items: stretch; }
+  #Act .news-search { max-width: none; flex-basis: auto; }
+}
+@media (max-width: 575.98px) {
+  #Act .news-search button { padding: 9px 12px; }
+}
+
+/* /actualites : recherche repliée derrière la loupe */
+#Act .news-search-wrap { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex: 1 1 auto; min-width: 0; }
+#Act .news-search-toggle {
+  flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%;
+  display: inline-grid; place-items: center;
+  border: 2px solid #0c4f9e; background: #fff; color: #0c4f9e; font-size: 18px;
+  transition: background-color .2s ease, color .2s ease, transform .2s ease;
+}
+#Act .news-search-toggle:hover { background: #e8f0fa; transform: translateY(-1px); }
+#Act .news-search-toggle:focus-visible { outline: 3px solid #0c4f9e; outline-offset: 3px; }
+#Act .news-search-wrap.is-open .news-search-toggle { background: #0c4f9e; color: #fff; }
+#Act .news-search-wrap .news-search {
+  padding-left: 16px; flex: 0 1 0; max-width: 0; opacity: 0; visibility: hidden; overflow: hidden;
+  transition: max-width .3s ease, flex-basis .3s ease, opacity .2s ease, visibility 0s linear .3s;
+}
+#Act .news-search-wrap.is-open .news-search {
+  flex: 1 1 320px; max-width: 460px; opacity: 1; visibility: visible;
+  transition: max-width .3s ease, flex-basis .3s ease, opacity .25s ease .05s, visibility 0s;
+}
+@media (max-width: 767.98px) {
+  #Act .news-search-wrap { justify-content: flex-start; }
+  #Act .news-search-wrap.is-open .news-search { max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #Act .news-search-wrap .news-search { transition: none; }
+}
+@media (max-width: 767.98px) {
+  /* Mobile : la barre ouverte occupe la place restante à côté de la loupe, sans dépasser */
+  #Act .news-search-wrap { width: 100%; }
+  #Act .news-search-wrap.is-open .news-search { flex: 1 1 0; min-width: 0; }
+}
+@media (max-width: 575.98px) {
+  #Act .news-search-wrap .news-search button { font-size: 12px; padding: 9px 12px; }
+}
+
+/* /actualites : chargement de la liste sans rechargement de page */
+#news-region { transition: opacity .2s ease; }
+#news-region[aria-busy="true"] { opacity: .55; pointer-events: none; }
+#news-region { overflow-anchor: none; } /* le script gère lui-même la position de défilement */

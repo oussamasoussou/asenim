@@ -70,12 +70,8 @@ class DocumentController extends Controller
             return redirect()->route('login');
         }
 
-        // Vérification du rôle de l'utilisateur
-        $query = Documents::with('user')->whereNull('deleted_at');
-    
-        if (!$userConnected->isAdmin()) { // Si ce n'est pas un admin, filtrer par user_id
-            $query->where('user_id', $userConnected->id);
-        }
+        // Documents visibles : les siens + ceux envoyés à tous les membres / au Bureau exécutif (admin : tout)
+        $query = Documents::with('user')->whereNull('deleted_at')->visibleTo($userConnected);
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -184,7 +180,7 @@ class DocumentController extends Controller
             'file_name' => 'required|string|max:255',
             'member_type' => 'nullable|in:permanent,non_permanent,all_members',
             'file' => 'required|file|mimes:pdf,jpeg,png,jpg|max:10240', // Validation du fichier
-        ]);
+        ] + $this->recipientRules(), $this->recipientMessages());
     
         $filePath = $request->file('file')->store('documents', 'public'); // Vous pouvez spécifier un dossier, ici 'documents'
     
@@ -192,10 +188,10 @@ class DocumentController extends Controller
             'file_name' => $validated['file_name'],
             'file_path' => $filePath,
             'member_type' => $validated['member_type'] ?? 'all_members',
-            'user_id' => auth()->id(), 
-        ]);
+            'user_id' => auth()->id(),
+        ] + $this->recipients($request));
     
-        return redirect()->route('documents.non_archived')->with('success', 'Document publié.');
+        return redirect()->route('documents.non_archived')->with('success', $this->sentMessage($document, 'Document publié'));
     }
     
 
@@ -209,7 +205,7 @@ class DocumentController extends Controller
             'file_name' => 'required|string|max:255',
             'member_type' => 'required|in:all_members,permanent,non_permanent',
             'file' => 'nullable|file|mimes:pdf,jpeg,png,jpg|max:10240',
-        ]);
+        ] + $this->recipientRules(), $this->recipientMessages());
 
         // Récupérer le document existant
         $document = Documents::findOrFail($id);
@@ -218,6 +214,9 @@ class DocumentController extends Controller
         // Mettre à jour les champs du document
         $document->file_name = $request->input('file_name');
         $document->member_type = $request->input('member_type');
+        if (Auth::user()->isAdmin()) {
+            $document->fill($this->recipients($request));
+        }
 
         // Vérifier si un fichier a été téléchargé
         if ($request->hasFile('file')) {
@@ -262,5 +261,51 @@ class DocumentController extends Controller
         }
 
         return redirect()->route('documents.non_archived')->with('success', 'Document restauré.');
+    }
+
+    /**
+     * Destinataires (cases à cocher réservées à l'administrateur).
+     * Un document ajouté par un membre reste privé (lui + administrateurs).
+     */
+    private function recipientRules(): array
+    {
+        if (!Auth::user()->isAdmin()) {
+            return [];
+        }
+
+        return [
+            'send_to_members' => ['nullable', 'boolean', 'required_without:send_to_board', 'accepted_if:send_to_board,0'],
+            'send_to_board' => ['nullable', 'boolean'],
+        ];
+    }
+
+    private function recipientMessages(): array
+    {
+        return [
+            'send_to_members.required_without' => 'Choisissez au moins un destinataire : tous les membres et/ou le Bureau exécutif.',
+            'send_to_members.accepted_if' => 'Choisissez au moins un destinataire : tous les membres et/ou le Bureau exécutif.',
+        ];
+    }
+
+    private function recipients(Request $request): array
+    {
+        if (!Auth::user()->isAdmin()) {
+            return ['send_to_members' => false, 'send_to_board' => false];
+        }
+
+        return [
+            'send_to_members' => $request->boolean('send_to_members'),
+            'send_to_board' => $request->boolean('send_to_board'),
+        ];
+    }
+
+    private function sentMessage(Documents $document, string $prefix): string
+    {
+        $to = array_filter([
+            $document->send_to_members ? 'à tous les membres' : null,
+            $document->send_to_board ? 'au Bureau exécutif' : null,
+        ]);
+
+        return $to ? $prefix . ' et envoyé ' . implode(' et ', $to) . '.' : $prefix . '.';
     }
 }

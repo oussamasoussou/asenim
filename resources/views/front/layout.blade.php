@@ -7,7 +7,7 @@
         ['front.home', 'Accueil', ['front.home']],
         ['front.about', 'Qui sommes-nous', ['front.about']],
         ['front.bureau', 'Bureau exécutif', ['front.bureau']],
-        ['front.news', 'Actualités', ['front.news', 'front.news.show']],
+        ['front.news', 'Actualités & événements', ['front.news', 'front.news.show']],
         ['front.gallery', 'Galerie', ['front.gallery', 'front.icmic']],
         ['front.contact', 'Contact', ['front.contact']],
     ];

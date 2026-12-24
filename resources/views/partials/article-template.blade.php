@@ -2,9 +2,9 @@
 <template data-article="{{ $item->id }}" data-title="{{ $item->title }}">
     <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
         @if ($item->events_news === 'event')
-            <span class="badge badge-success badge-dot">Événement</span>
+            <span class="badge badge-primary badge-dot">Événement</span>
         @else
-            <span class="badge badge-primary badge-dot">Actualité</span>
+            <span class="badge badge-success badge-dot">Actualité</span>
         @endif
         <span class="text-muted small d-inline-flex align-items-center gap-1">
             <i class="bx bx-calendar"></i>

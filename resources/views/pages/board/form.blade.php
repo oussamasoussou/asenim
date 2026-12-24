@@ -71,6 +71,21 @@
 
         <div class="form-section">
             <div>
+                <h2 class="form-section-title">Compte utilisateur</h2>
+                <p class="form-section-text">Relier ce membre à son compte lui donne accès aux documents envoyés au « Bureau exécutif ».</p>
+            </div>
+            <div>
+                @php
+                    $accountOptions = $accounts->mapWithKeys(fn ($u) => [$u->id => trim($u->first_name . ' ' . $u->last_name) . ' — ' . $u->email])->all();
+                @endphp
+                <x-select-field name="user_id" label="Compte relié" :options="$accountOptions" :value="$member->user_id"
+                    placeholder="Aucun compte (pas d’accès aux documents du bureau)"
+                    hint="Seuls les comptes validés et non reliés à un autre membre sont proposés." />
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div>
                 <h2 class="form-section-title">Citation</h2>
                 <p class="form-section-text">Courte phrase affichée sous le nom dans le carrousel de l’accueil.</p>
             </div>

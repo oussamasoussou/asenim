@@ -66,7 +66,7 @@
     <div>
         <h2 class="form-section-title">{{ $withRole ? 'Accès & statut' : 'Statut' }}</h2>
         <p class="form-section-text">
-            {{ $withRole ? 'Le rôle détermine les droits d’administration ; le statut, les documents accessibles.' : 'Votre statut détermine les documents auxquels vous avez accès.' }}
+            {{ $withRole ? 'Le rôle détermine les droits d’administration ; le statut, les documents accessibles.' : 'Votre statut détermine les documents auxquels vous avez accès. Il est attribué par un administrateur.' }}
         </p>
     </div>
     <div>
@@ -83,15 +83,30 @@
             </fieldset>
         @endif
 
-        <fieldset class="mb-0">
-            <legend class="form-label">Statut du membre<span class="req" aria-hidden="true">*</span></legend>
-            <div class="segmented">
-                <input type="radio" name="type" id="type-permanent" value="permanent" @checked($currentType !== 'non_permanent')>
-                <label for="type-permanent"><i class="bx bx-badge-check"></i><span><strong>Permanent</strong><small>Membre du GDI</small></span></label>
-                <input type="radio" name="type" id="type-non-permanent" value="non_permanent" @checked($currentType === 'non_permanent')>
-                <label for="type-non-permanent"><i class="bx bx-time"></i><span><strong>Non permanent</strong><small>Contrat ou mission temporaire</small></span></label>
+        @if (auth()->user()?->isAdmin())
+            <fieldset class="mb-0">
+                <legend class="form-label">Statut du membre<span class="req" aria-hidden="true">*</span></legend>
+                <div class="segmented">
+                    <input type="radio" name="type" id="type-permanent" value="permanent" @checked($currentType !== 'non_permanent')>
+                    <label for="type-permanent"><i class="bx bx-badge-check"></i><span><strong>Permanent</strong><small>Membre du GDI</small></span></label>
+                    <input type="radio" name="type" id="type-non-permanent" value="non_permanent" @checked($currentType === 'non_permanent')>
+                    <label for="type-non-permanent"><i class="bx bx-time"></i><span><strong>Non permanent</strong><small>Contrat ou mission temporaire</small></span></label>
+                </div>
+                @error('type')<div class="invalid-feedback d-flex"><i class="bx bx-error-circle"></i>{{ $message }}</div>@enderror
+            </fieldset>
+        @else
+            {{-- Membre : statut en lecture seule (modifiable uniquement par un administrateur) --}}
+            <p class="form-label mb-2">Statut du membre</p>
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                @if ($currentType === 'non_permanent')
+                    <span class="badge badge-info badge-dot" style="font-size: .85rem; padding: .4rem .8rem;">Non permanent</span>
+                @else
+                    <span class="badge badge-violet badge-dot" style="font-size: .85rem; padding: .4rem .8rem;">Permanent (GDI)</span>
+                @endif
+                <span class="form-hint mt-0 d-inline-flex align-items-center gap-1">
+                    <i class="bx bx-lock-alt"></i>Seul un administrateur peut modifier votre statut.
+                </span>
             </div>
-            @error('type')<div class="invalid-feedback d-flex"><i class="bx bx-error-circle"></i>{{ $message }}</div>@enderror
-        </fieldset>
+        @endif
     </div>
 </div>

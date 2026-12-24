@@ -7,7 +7,7 @@
 <article class="actualite-card" data-category="{{ $isEvent ? 'événement' : 'actualité' }}">
     <div class="actualite-image">
         <img src="{{ $image }}" alt="" loading="lazy">
-        <span class="actualite-category">{{ $isEvent ? 'ÉVÉNEMENT' : 'ACTUALITÉ' }}</span>
+        <span class="actualite-category {{ $isEvent ? 'is-event' : 'is-news' }}">{{ $isEvent ? 'ÉVÉNEMENT' : 'ACTUALITÉ' }}</span>
         <div class="actualite-date">
             <strong>{{ $date->format('j') }}</strong>
             <span>{{ mb_strtoupper($date->translatedFormat('M')) }}</span>
